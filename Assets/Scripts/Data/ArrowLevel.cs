@@ -13,6 +13,7 @@ namespace MazeOut
             public Vector2Int[] cells = { Vector2Int.zero, Vector2Int.right };
         }
 
+        [Min(1)] public int timeLimitSeconds = 120;
         [Header("Top left is (0, 0). Y increases downwards.")]
         [Min(1)] public int width = 8;
         [Min(1)] public int height = 8;

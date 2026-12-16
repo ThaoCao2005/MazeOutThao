@@ -34,6 +34,7 @@ public sealed class ArrowLevelInspector : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("timeLimitSeconds"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("width"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("height"));
         if (serializedObject.ApplyModifiedProperties()) Cancel();

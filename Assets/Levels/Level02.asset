@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80e16a13e13f430cba5792365d05743c, type: 3}
   m_Name: Level02
   m_EditorClassIdentifier: 
-  width: 6
-  height: 6
+  timeLimitSeconds: 120
+  width: 7
+  height: 7
   walls: []
   arrows:
   - cells:
@@ -25,20 +26,12 @@ MonoBehaviour:
     - {x: 3, y: 0}
     - {x: 4, y: 0}
   - cells:
-    - {x: 5, y: 3}
-    - {x: 5, y: 2}
-    - {x: 5, y: 1}
-    - {x: 5, y: 0}
-  - cells:
     - {x: 4, y: 4}
     - {x: 4, y: 5}
     - {x: 3, y: 5}
     - {x: 2, y: 5}
     - {x: 1, y: 5}
     - {x: 0, y: 5}
-  - cells:
-    - {x: 5, y: 4}
-    - {x: 5, y: 5}
   - cells:
     - {x: 0, y: 2}
     - {x: 0, y: 3}
@@ -57,3 +50,24 @@ MonoBehaviour:
     - {x: 4, y: 1}
     - {x: 4, y: 2}
     - {x: 4, y: 3}
+  - cells:
+    - {x: 0, y: 6}
+    - {x: 1, y: 6}
+    - {x: 2, y: 6}
+    - {x: 3, y: 6}
+    - {x: 4, y: 6}
+    - {x: 5, y: 6}
+    - {x: 6, y: 6}
+    - {x: 6, y: 5}
+    - {x: 5, y: 5}
+    - {x: 5, y: 4}
+  - cells:
+    - {x: 5, y: 3}
+    - {x: 6, y: 3}
+    - {x: 6, y: 2}
+    - {x: 6, y: 1}
+    - {x: 6, y: 0}
+  - cells:
+    - {x: 5, y: 2}
+    - {x: 5, y: 1}
+    - {x: 5, y: 0}

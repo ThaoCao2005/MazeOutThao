@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80e16a13e13f430cba5792365d05743c, type: 3}
   m_Name: Level01
   m_EditorClassIdentifier: 
+  timeLimitSeconds: 120
   width: 4
   height: 4
   walls: []
