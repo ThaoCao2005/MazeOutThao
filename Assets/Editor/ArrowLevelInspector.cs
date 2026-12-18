@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using MazeOut;
 using MazeOut.EditorTools;
 using UnityEditor;
@@ -34,10 +35,14 @@ public sealed class ArrowLevelInspector : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
+        var difficulty = serializedObject.FindProperty("difficulty");
+        EditorGUILayout.LabelField("Difficulty", EditorStyles.boldLabel);
+        difficulty.enumValueIndex = GUILayout.Toolbar(difficulty.enumValueIndex, difficulty.enumDisplayNames);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("timeLimitSeconds"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("width"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("height"));
         if (serializedObject.ApplyModifiedProperties()) Cancel();
+        JsonControls();
 
         mode = GUILayout.Toolbar(mode, Modes);
         EditorGUILayout.HelpBox("Drag from tail to head. Retrace to shorten. Escape cancels. Right-click removes a path or wall.", MessageType.None);
@@ -54,8 +59,8 @@ public sealed class ArrowLevelInspector : Editor
         EditorGUILayout.LabelField($"{level.arrows.Length} arrows    {level.walls.Length} walls");
         try
         {
-            level.ValidateSolution();
-            EditorGUILayout.HelpBox("All arrows can escape.", MessageType.Info);
+            int moves = level.ValidateSolution();
+            EditorGUILayout.HelpBox($"Solvable   •   Minimum moves: {moves}", MessageType.Info);
         }
         catch (ArgumentException error)
         {
@@ -68,6 +73,60 @@ public sealed class ArrowLevelInspector : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("walls"), true);
         EditorGUILayout.PropertyField(serializedObject.FindProperty("arrows"), true);
         serializedObject.ApplyModifiedProperties();
+    }
+
+    void JsonControls()
+    {
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Level JSON", EditorStyles.boldLabel);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("Export JSON")) Transfer(false, false);
+            if (GUILayout.Button("Import JSON")) Transfer(true, false);
+        }
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            if (GUILayout.Button("Copy JSON")) Transfer(false, true);
+            if (GUILayout.Button("Paste JSON")) Transfer(true, true);
+        }
+        EditorGUILayout.Space();
+    }
+
+    void Transfer(bool importing, bool clipboard)
+    {
+        try
+        {
+            string path = null;
+            if (!clipboard)
+            {
+                path = importing ? EditorUtility.OpenFilePanel("Import level", "", "json") :
+                    EditorUtility.SaveFilePanel("Export level", "", Level.name, "json");
+                if (string.IsNullOrEmpty(path)) return;
+                if (!string.Equals(Path.GetExtension(path), ".json", StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Choose a .json file.");
+            }
+            if (importing)
+            {
+                var data = ArrowLevelJson.ParseValidated(clipboard ? EditorGUIUtility.systemCopyBuffer : File.ReadAllText(path));
+                if (!EditorUtility.DisplayDialog("Import level",
+                    $"Replace the layout and timer in {Level.name}? Its name and play order will stay the same.",
+                    "Import", "Cancel")) return;
+                Cancel();
+                Change("Import level JSON", () => data.ApplyTo(Level));
+                serializedObject.Update();
+            }
+            else
+            {
+                var json = ArrowLevelJson.Export(Level);
+                if (clipboard) EditorGUIUtility.systemCopyBuffer = json;
+                else File.WriteAllText(path, json);
+            }
+        }
+        catch (Exception error) when (!(error is ExitGUIException))
+        {
+            EditorUtility.DisplayDialog("Level JSON error", error.Message, "OK");
+        }
+        GUIUtility.ExitGUI();
     }
 
     void HandleInput(Rect board, float size, int id)

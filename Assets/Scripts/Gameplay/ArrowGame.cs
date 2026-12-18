@@ -46,6 +46,8 @@ namespace MazeOut
         [Header("Scene hierarchy")]
         public RectTransform board, dots, walls, arrows;
         public Text status;
+        public Text levelNumber;
+        public Text difficultyLabel;
         public Button restart;
         public PlayerLives lives;
         bool Playing => round != null && round.Playing && !lives.Empty;
@@ -117,6 +119,9 @@ namespace MazeOut
         public void Rebuild()
         {
             if (!level) { status.text = "Assign an Arrow Level"; return; }
+            int number = Number(level.name);
+            levelNumber.text = number >= 0 ? $"Level {number}" : level.name;
+            difficultyLabel.text = level.DifficultyLabel;
             try { grid = level.Build(); }
             catch (System.ArgumentException error)
             {
@@ -158,7 +163,6 @@ namespace MazeOut
         {
             if (round.Expired || lives.Empty) status.text = "Game Over";
             else if (grid.Pieces.Count == 0) status.text = HasNext ? "Level cleared!" : "All levels cleared!";
-            else if (sequence.Length > 0) status.text = $"Level {Number(level.name)}   •   {grid.Pieces.Count} left";
             else status.text = $"Arrows left   {grid.Pieces.Count}";
         }
 

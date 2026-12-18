@@ -10,7 +10,11 @@ public class ArrowGameInspector : Editor
         DrawDefaultInspector();
         var game = (ArrowGame)target;
         if (!game.level) return;
-        try { game.level.ValidateSolution(); }
+        try
+        {
+            int moves = game.level.ValidateSolution();
+            EditorGUILayout.HelpBox($"Solvable   •   Minimum moves: {moves}", MessageType.Info);
+        }
         catch (System.ArgumentException error)
         {
             EditorGUILayout.HelpBox(error.Message, MessageType.Warning);
